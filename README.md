@@ -109,7 +109,8 @@ Then choose one of the two options.
 ### Option 1: Use the default alignment values
 
 Use this option if the default conductivity and oxygen alignment values are
-good enough. No other steps are needed after preparing the cruise folder.
+good enough. No alignment steps are needed after preparing the cruise folder;
+continue with [Remove the surface soak](#remove-the-surface-soak).
 
 ### Option 2: Find the best alignment values
 
@@ -129,6 +130,14 @@ values.
 3. Run the conversion once more in the `CNV` folder, using the chosen
   alignment values and still including both the downcast and the upcast.
 
+### Remove the surface soak
+
+After either option, remove the surface soak from the processed casts with
+`soak_removal/review_app.py` (see
+[Surface soak removal app](#surface-soak-removal-app)). Review each cast in
+`CNV/06-drv` and save the trimmed files, which are written to the
+`SOAK_REMOVED` folder next to `CNV`.
+
 ```mermaid
 flowchart TD
     P1["Initialize cruise folder<br/>init_cruise_folder.sh"]
@@ -138,15 +147,15 @@ flowchart TD
     P5["Convert down- and upcast in CNV<br/>(include pump status)"]
     CHOICE{"Alignment values?"}
 
-    DONE1["Done"]
+    SOAK["Remove surface soak<br/>soak_removal/review_app.py<br/>(output in SOAK_REMOVED)"]
 
     B1["Step 1: Review data quality<br/>pump_status_report.py<br/>(if pump status available)"]
     B2["Step 2: Run experiment_TC_delays.sh and<br/>experiment_O_delays.sh, review with plot_alignment.py"]
     B3["Step 3: Rerun conversion in CNV<br/>with chosen alignment values"]
 
     P1 --> P2 --> P3 --> P4 --> P5 --> CHOICE
-    CHOICE -- "Option 1: defaults" --> DONE1
-    CHOICE -- "Option 2: find best values" --> B1 --> B2 --> B3
+    CHOICE -- "Option 1: defaults" --> SOAK
+    CHOICE -- "Option 2: find best values" --> B1 --> B2 --> B3 --> SOAK
 ```
 
 
@@ -349,6 +358,22 @@ app, add `--apply-batch batch.json`.
 
 These optional tools help with browsing CNV files and checking the results
 outside the main workflow.
+
+### Rename file prefixes
+
+Some older cruises use file names that do not follow the expected naming
+convention. `rename_prefix.sh` replaces a leading prefix on the files directly
+inside one folder (it does not descend into subfolders):
+
+```bash
+./rename_prefix.sh --dir ./files --old-prefix oldprefix --new-prefix newprefix
+```
+
+All three arguments are required; `--dir=PATH` style is also accepted. Only
+files whose names start with the old prefix are renamed, and the rest of each
+filename is kept unchanged. The script prints each rename and skips any file
+whose new name already exists, so nothing is overwritten. Run it with `--help`
+to show the usage.
 
 ### CNV file summary
 
